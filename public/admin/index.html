@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+<button class="menu-toggle" id="menuToggle">
+    <i class="fas fa-bars"></i>
+</button>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+
+    <title>Dashboard - Roberto Mello Locações</title>
+    
+    <link rel="icon" href="../img/trator.ico">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="sidebar">
+            <div class="logo-admin">
+                <h2><i class="fas fa-tractor"></i> Roberto Mello</h2>
+                <p>Administração</p>
+            </div>
+            <nav class="admin-menu">
+                <a href="index.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="cadastro.html"><i class="fas fa-plus-circle"></i> Cadastrar Propriedade</a>
+                <a href="listagem.html"><i class="fas fa-list"></i> Gerenciar Propriedades</a>
+                <a href="leads.html"><i class="fas fa-list"></i> Gerenciar Leads</a>
+                <a href="../public/index.html"><i class="fas fa-globe"></i> Ver Site</a>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                <div class="admin-info">
+                    <span>Bem-vindo, Admin</span>
+                    <button class="btn-sair"><i class="fas fa-sign-out-alt"></i> Sair</button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #4CAF50;"><i class="fas fa-home"></i></div>
+                        <div class="stat-info">
+                            <h3>Propriedades Ativas</h3>
+                            <p class="stat-number" id="totalAtivas">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #2196F3;"><i class="fas fa-eye"></i></div>
+                        <div class="stat-info">
+                            <h3>Total de Visualizações</h3>
+                            <p class="stat-number" id="totalVisualizacoes">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #FF9800;"><i class="fas fa-phone-alt"></i></div>
+                        <div class="stat-info">
+                            <h3>Leads Hoje</h3>
+                            <p class="stat-number" id="leadsHoje">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #9C27B0;"><i class="fas fa-user-tie"></i></div>
+                        <div class="stat-info">
+                            <h3>Corretores Ativos</h3>
+                            <p class="stat-number" id="totalCorretores">0</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="dashboard-section">
+                    <h2><i class="fas fa-bolt"></i> Ações Rápidas</h2>
+                    <div class="acoes-grid">
+                        <a href="cadastro.html" class="acao-card">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Nova Propriedade</span>
+                        </a>
+                        <a href="listagem.html" class="acao-card">
+                            <i class="fas fa-edit"></i>
+                            <span>Editar Propriedades</span>
+                        </a>
+                        <a href="#" class="acao-card">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Ver Relatórios</span>
+                        </a>
+                        <a href="#" class="acao-card">
+                            <i class="fas fa-cog"></i>
+                            <span>Configurações</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="dashboard-section">
+                    <h2><i class="fas fa-history"></i> Últimos Leads</h2>
+                    <div class="table-container">
+                        <table class="table-leads">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Interesses (Tipos)</th>
+                                    <th>Telefone</th>
+                                    
+                                    <th>Status</th>
+                                    <th>Data</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaLeads"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        </main>
+    </div>
+
+    <script src="../firebase/firebase-config.js"></script>
+
+    <script>
+        class Dashboard {
+            constructor() {
+                this.init();
+            }
+
+            async init() {
+                await this.carregarEstatisticas();
+                await this.carregarUltimosLeads();
+            }
+
+            async carregarEstatisticas() {
+                try {
+                    // Lógica para Realtime Database (.once('value'))
+                    const snapProp = await propriedadesRef.once('value');
+                    let ativas = 0;
+                    let views = 0;
+
+                    snapProp.forEach(child => {
+                        const p = child.val();
+                        if (p.ativo === true) ativas++;
+                        views += (p.visualizacoes || 0);
+                    });
+
+                    document.getElementById('totalAtivas').textContent = ativas;
+                    document.getElementById('totalVisualizacoes').textContent = views;
+
+                    // Leads hoje
+                    const hoje = new Date().toLocaleDateString('pt-BR');
+                    const snapLeads = await leadsRef.once('value');
+                    let leadsHojeCount = 0;
+
+                    snapLeads.forEach(child => {
+                        const lead = child.val();
+                        const dataCriacao = new Date(lead.dataCriacao).toLocaleDateString('pt-BR');
+                        if (dataCriacao === hoje) leadsHojeCount++;
+                    });
+                    document.getElementById('leadsHoje').textContent = leadsHojeCount;
+
+                    // Corretores
+                    const snapCorr = await corretoresRef.once('value');
+                    let corrAtivos = 0;
+                    snapCorr.forEach(child => {
+                        if (child.val().ativo === true) corrAtivos++;
+                    });
+                    document.getElementById('totalCorretores').textContent = corrAtivos;
+
+                } catch (error) {
+                    console.error('Erro:', error);
+                }
+            }
+
+            async carregarUltimosLeads() {
+                try {
+                    const snapLeads = await leadsRef.limitToLast(10).once('value');
+                    const tabela = document.getElementById('tabelaLeads');
+                    tabela.innerHTML = '';
+
+                    const leads = [];
+                    snapLeads.forEach(child => {
+                        leads.unshift({ id: child.key, ...child.val() });
+                    });
+
+                    if (leads.length === 0) {
+                        tabela.innerHTML = '<tr><td colspan="5" style="text-align:center">Nenhum lead</td></tr>';
+                        return;
+                    }
+
+               leads.forEach(lead => {
+    const dataFormatada = new Date(lead.dataCriacao || lead.data || Date.now()).toLocaleDateString('pt-BR');
+    const propriedadeInfo = lead.tipos || lead.propriedadeTitulo || '---';
+    
+    tabela.innerHTML += `
+        <tr class="clickable-row" onclick="window.location.href='leads.html'" style="cursor:pointer;">
+            <td>${lead.nome || '---'}</td>
+            <td title="${propriedadeInfo}">${propriedadeInfo.substring(0, 25)}${propriedadeInfo.length > 25 ? '...' : ''}</td>
+            <td>${lead.telefone || '---'}</td>
+            <td>${dataFormatada}</td>
+            <td><span class="status-badge status-${lead.status || 'novo'}">${lead.status || 'novo'}</span></td>
+        </tr>
+    `;
+});
+
+
+
+                } catch (error) {
+                    console.error('Erro leads:', error);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => new Dashboard());
+
+        // Controle da sidebar em mobile
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.querySelector('.sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+
+if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+    });
+    
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+    });
+}
+
+
+
+
+    </script>
+</body>
+</html>

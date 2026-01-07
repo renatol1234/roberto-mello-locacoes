@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roberto Mello Locações - Encontre sua propriedade ideal</title>
+
+
+
+
+
+    <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="../assets/css/reset.css">
+    <link rel="stylesheet" href="../assets/css/responsivo.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://exemplos-2025.web.app/img/icon.ico">
+    <meta name="description" content="Encontre sítios, chácaras, fazendas e lotes rurais para locação. Propriedades com estrutura completa para sua necessidade.">
+    <meta name="keywords" content="locação rural, sítio para alugar, chácara, fazenda, lote rural, propriedade rural">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-tractor"></i> Roberto Mello Locações</h1>
+                <p class="slogan">Encontre a propriedade rural ideal para você</p>
+            </div>
+            
+            <div class="header-actions">
+                <button class="btn-gps" id="btnLocalizacao">
+                    <i class="fas fa-location-crosshairs"></i> 
+                    <span class="btn-text">Usar minha localização</span>
+                </button>
+                
+                <a href="tel:+5511999999999" class="btn-telefone">
+                    <i class="fas fa-phone-alt"></i>
+                    <span class="btn-text">Fale Conosco</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Encontre o lugar perfeito para seu projeto rural</h2>
+                <p>+ de 100 propriedades disponíveis para locação em todo o Brasil</p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <i class="fas fa-home"></i>
+                        <span><strong id="totalPropriedades">0</strong> Propriedades</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span><strong id="totalCidades">0</strong> Cidades</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-users"></i>
+                        <span><strong id="totalClientes">100+</strong> Clientes Satisfeitos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sistema de Filtros -->
+    <section class="filtros-section">
+        <div class="container">
+            <div class="filtros-header">
+                <h2><i class="fas fa-filter"></i> Filtre sua propriedade ideal</h2>
+                <p class="filtros-subtitle">Encontre exatamente o que você precisa</p>
+            </div>
+            
+            <div class="filtros-grid">
+                <!-- Tipo de Propriedade -->
+                <div class="filtro-grupo">
+                    <h3><i class="fas fa-home"></i> Tipo de Propriedade</h3>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="tipo" value="sitio">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-tree"></i> Sítio
+                            </span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="tipo" value="chacara">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-seedling"></i> Chácara
+                            </span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="tipo" value="fazenda">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-tractor"></i> Fazenda
+                            </span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="tipo" value="lote">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-mountain"></i> Lote Rural
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Estruturas Disponíveis -->
+                <div class="filtro-grupo">
+                    <h3><i class="fas fa-tools"></i> Estruturas</h3>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="estrutura" value="agua">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-tint"></i> Água
+                            </span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="estrutura" value="energia">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-bolt"></i> Energia
+                            </span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="estrutura" value="casa">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-home"></i> Casa Sede
+                            </span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="estrutura" value="curral">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-horse"></i> Curral
+                            </span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="estrutura" value="maquinario">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-tractor"></i> Maquinário
+                            </span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="estrutura" value="cerca">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <i class="fas fa-fence"></i> Cercada
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Tamanho em Alqueires -->
+                <div class="filtro-grupo">
+                    <h3><i class="fas fa-ruler-combined"></i> Tamanho (Alqueires)</h3>
+                    <div class="range-group">
+                        <div class="range-labels">
+                            <span>1 alq</span>
+                            <span>100+ alq</span>
+                        </div>
+                        <input type="range" id="tamanhoRange" min="1" max="100" value="100" class="range-slider">
+                        <div class="range-value">
+                            <span>Até <strong id="maxAlqueires">100</strong> alqueires</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preço -->
+                <div class="filtro-grupo">
+                    <h3><i class="fas fa-dollar-sign"></i> Valor Mensal</h3>
+                    <div class="range-group">
+                        <div class="range-labels">
+                            <span>R$ 500</span>
+                            <span>R$ 50.000+</span>
+                        </div>
+                        <input type="range" id="precoRange" min="500" max="50000" step="500" value="50000" class="range-slider">
+                        <div class="range-value">
+                            <span>Até <strong id="valorMaximo">50.000</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filtros-actions">
+                <button class="btn-aplicar" id="btnAplicarFiltros">
+                    <i class="fas fa-search"></i> Aplicar Filtros
+                </button>
+                <button class="btn-limpar" id="btnLimparFiltros">
+                    <i class="fas fa-broom"></i> Limpar Filtros
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lista de Propriedades -->
+    <main class="main-content">
+        <div class="container">
+            <div class="resultado-header">
+                <div class="resultado-info">
+                    <h2 id="contadorResultados">Carregando propriedades...</h2>
+                    <p class="resultado-subtitle">Propriedades disponíveis para locação</p>
+                </div>
+                
+                <div class="ordenacao">
+                    <label for="ordenacao"><i class="fas fa-sort-amount-down"></i> Ordenar por:</label>
+                    <select id="ordenacao" class="select-ordenacao">
+                        <option value="proximidade">Mais próximas</option>
+                        <option value="preco_asc">Menor preço</option>
+                        <option value="preco_desc">Maior preço</option>
+                        <option value="tamanho_desc">Maior área</option>
+                        <option value="recentes">Mais recentes</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState">
+                <div class="spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <p>Carregando propriedades...</p>
+            </div>
+
+            <!-- Propriedades Grid -->
+            <div class="propriedades-grid" id="listaPropriedades">
+                <!-- As propriedades serão carregadas aqui via JavaScript -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3>Nenhuma propriedade encontrada</h3>
+                <p>Tente ajustar os filtros de busca ou volte mais tarde.</p>
+                <button class="btn-limpar" id="btnLimparEmpty">
+                    <i class="fas fa-broom"></i> Limpar Filtros
+                </button>
+            </div>
+
+            <!-- Error State -->
+            <div class="error-state" id="errorState" style="display: none;">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3>Ops! Algo deu errado</h3>
+                <p id="errorMessage">Não foi possível carregar as propriedades.</p>
+                <button class="btn-recarregar" onclick="window.location.reload()">
+                    <i class="fas fa-redo"></i> Tentar Novamente
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Não encontrou o que procura?</h2>
+                <p>Entre em contato conosco! Temos outras propriedades não listadas que podem atender suas necessidades.</p>
+                <div class="cta-buttons">
+                    <a href="tel:+5511999999999" class="btn-cta telefone">
+                        <i class="fas fa-phone-alt"></i> Ligar Agora
+                    </a>
+                    <a href="https://wa.me/5511999999999" target="_blank" class="btn-cta whatsapp">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                    <a href="mailto:contato@robertomellolocacoes.com.br" class="btn-cta email">
+                        <i class="fas fa-envelope"></i> E-mail
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <h3><i class="fas fa-tractor"></i> Roberto Mello Locações</h3>
+                        <p>Sua melhor escolha em propriedades rurais</p>
+                    </div>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contato</h4>
+                    <p><i class="fas fa-phone"></i> (11) 99999-9999</p>
+                    <p><i class="fas fa-envelope"></i> contato@robertomellolocacoes.com.br</p>
+                    <p><i class="fas fa-map-marker-alt"></i> São Paulo - SP</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Links Rápidos</h4>
+                    <ul>
+                        <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                        <li><a href="#"><i class="fas fa-info-circle"></i> Sobre Nós</a></li>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> Como Funciona</a></li>
+                        <li><a href="#"><i class="fas fa-file-contract"></i> Termos de Uso</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; <span id="currentYear">2024</span> Roberto Mello Locações - Todos os direitos reservados</p>
+                <p>CNPJ: 00.000.000/0000-00</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <!-- Scripts da aplicação -->
+    <script src="app.js"></script>
+    
+    <script>
+        // Atualizar ano atual no footer
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        
+        // Formatar números para exibição
+        function formatarNumero(numero) {
+            return numero.toLocaleString('pt-BR');
+        }
+        
+        // Contador animado para estatísticas
+        function animarContador(elementoId, valorFinal, duracao = 2000) {
+            const elemento = document.getElementById(elementoId);
+            if (!elemento) return;
+            
+            let valorAtual = 0;
+            const incremento = valorFinal / (duracao / 16);
+            const intervalo = setInterval(() => {
+                valorAtual += incremento;
+                if (valorAtual >= valorFinal) {
+                    valorAtual = valorFinal;
+                    clearInterval(intervalo);
+                }
+                elemento.textContent = formatarNumero(Math.floor(valorAtual));
+            }, 16);
+        }
+        
+        // Atualizar estatísticas quando carregar propriedades
+        function atualizarEstatisticas(propriedades) {
+            if (propriedades.length > 0) {
+                // Total de propriedades
+                animarContador('totalPropriedades', propriedades.length);
+                
+                // Total de cidades únicas
+                const cidadesUnicas = [...new Set(propriedades.map(p => p.cidade).filter(Boolean))];
+                animarContador('totalCidades', cidadesUnicas.length);
+            }
+        }
+        
+        // Quando o App carregar, conectar as estatísticas
+        document.addEventListener('AppCarregado', (evento) => {
+            const app = evento.detail.app;
+            
+            // Observar mudanças nas propriedades
+            const observer = {
+                atualizar: function(propriedades) {
+                    atualizarEstatisticas(propriedades);
+                }
+            };
+            
+            // Conectar observer ao app
+            if (app && typeof app.adicionarObserver === 'function') {
+                app.adicionarObserver(observer);
+            }
+        });
+    </script>
+</body>
+</html>

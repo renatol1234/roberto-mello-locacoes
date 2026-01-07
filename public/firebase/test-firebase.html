@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teste Firebase</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+</head>
+<body>
+    <h1>Teste Firebase</h1>
+    <button onclick="testFirebase()">Testar Firebase</button>
+    <div id="result"></div>
+    
+    <script>
+        // Configuração de teste (substitua com suas credenciais)
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_PROJETO.firebaseapp.com",
+            databaseURL: "https://SEU_PROJETO.firebaseio.com",
+            projectId: "SEU_PROJETO",
+            storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "SEU_SENDER_ID",
+            appId: "SEU_APP_ID"
+        };
+        
+        function testFirebase() {
+            try {
+                // Inicializar
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                
+                const db = firebase.database();
+                const storage = firebase.storage();
+                
+                document.getElementById('result').innerHTML = 
+                    '<p style="color: green;">✅ Firebase inicializado com sucesso!</p>' +
+                    '<p>Database: ' + (db ? 'OK' : 'Erro') + '</p>' +
+                    '<p>Storage: ' + (storage ? 'OK' : 'Erro') + '</p>';
+                    
+            } catch (error) {
+                document.getElementById('result').innerHTML = 
+                    '<p style="color: red;">❌ Erro: ' + error.message + '</p>';
+            }
+        }
+        
+        // Testar automaticamente ao carregar
+        window.onload = testFirebase;
+    </script>
+</body>
+</html>

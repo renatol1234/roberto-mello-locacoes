@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<button class="menu-toggle" id="menuToggle">
+    <i class="fas fa-bars"></i>
+</button>
+
+    <!-- Firebase CDN (versão 8.10.0 - mais estável para navegadores) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <title>Gerenciar Propriedades - Roberto Mello Locações</title>
+    
+        <link rel="icon" href="../img/trator.ico">
+    
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-admin">
+                <h2><i class="fas fa-tractor"></i> Roberto Mello</h2>
+                <p>Administração</p>
+            </div>
+            
+            <nav class="admin-menu">
+                <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="cadastro.html"><i class="fas fa-plus-circle"></i> Cadastrar Propriedade</a>
+                <a href="listagem.html" class="active"><i class="fas fa-list"></i> Gerenciar Propriedades</a>
+                <a href="leads.html"><i class="fas fa-list"></i> Gerenciar Leads</a>
+                <!--<a href="#"><i class="fas fa-users"></i> Corretores</a>
+                <a href="#"><i class="fas fa-chart-bar"></i> Relatórios</a>-->
+                <a href="../public/index.html"><i class="fas fa-globe"></i> Ver Site</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1> Gerenciar Propriedades</h1>
+                <div class="admin-actions">
+                    <input type="text" id="buscaPropriedades" placeholder="Buscar propriedades...">
+                    <button class="btn-novo" onclick="window.location.href='cadastro.html'">
+                        <i class="fas fa-plus"></i> Nova Propriedade
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Filtros -->
+                <div class="filtros-admin">
+                    <select id="filtroStatus">
+                        <option value="todos">Todos os status</option>
+                        <option value="ativo">Ativas</option>
+                        <option value="inativo">Inativas</option>
+                    </select>
+                    
+                    <select id="filtroTipo">
+                        <option value="todos">Todos os tipos</option>
+                        <option value="sitio">Sítios</option>
+                        <option value="chacara">Chácaras</option>
+                        <option value="fazenda">Fazendas</option>
+                        <option value="lote">Lotes</option>
+                    </select>
+                    
+                    <button id="btnAplicarFiltros" class="btn-filtrar">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                </div>
+
+                <!-- Tabela de Propriedades -->
+                <div class="table-container">
+                    <table class="table-propriedades">
+                        <thead>
+                            <tr>
+                                <th>Foto</th>
+                                <th>Título</th>
+                                <th>Tipo</th>
+                                <th>Tamanho</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Visualizações</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaPropriedades">
+                            <!-- Propriedades serão carregadas aqui -->
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 20px;">
+                                    <i class="fas fa-spinner fa-spin"></i> Carregando propriedades...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação -->
+                <div class="paginacao">
+                    <button id="btnAnterior" disabled>
+                        <i class="fas fa-chevron-left"></i> Anterior
+                    </button>
+                    <span id="infoPagina">Página 1</span>
+                    <button id="btnProximo">
+                        Próximo <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de Edição -->
+    <div class="modal" id="modalEdicao">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Propriedade</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Conteúdo será carregado via JS -->
+            </div>
+        </div>
+    </div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <!-- Scripts 
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js"></script>-->
+    <script src="../firebase/firebase-config.js"></script>
+    <script>
+        class GerenciadorPropriedades {
+            constructor() {
+                this.propriedades = [];
+                this.paginaAtual = 1;
+                this.itensPorPagina = 10;
+                this.filtros = {
+                    status: 'todos',
+                    tipo: 'todos'
+                };
+                this.init();
+            }
+
+            async init() {
+                this.setupEventListeners();
+                await this.carregarPropriedades();
+            }
+
+            setupEventListeners() {
+                // Filtros
+                document.getElementById('btnAplicarFiltros')?.addEventListener('click', () => {
+                    this.aplicarFiltros();
+                });
+
+                // Busca
+                document.getElementById('buscaPropriedades')?.addEventListener('input', (e) => {
+                    this.buscarPropriedades(e.target.value);
+                });
+
+                // Paginação
+                document.getElementById('btnAnterior')?.addEventListener('click', () => {
+                    this.paginaAnterior();
+                });
+
+                document.getElementById('btnProximo')?.addEventListener('click', () => {
+                    this.proximaPagina();
+                });
+
+                // Fechar modal
+                document.querySelector('.modal-close')?.addEventListener('click', () => {
+                    this.fecharModal();
+                });
+
+                // Fechar modal ao clicar fora
+                document.getElementById('modalEdicao')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'modalEdicao') {
+                        this.fecharModal();
+                    }
+                });
+            }
+
+// Substituir no arquivo listagem.html, na parte do JavaScript:
+
+async carregarPropriedades() {
+    try {
+        const snapshot = await propriedadesRef.once('value');
+        
+        this.propriedades = [];
+        snapshot.forEach((childSnapshot) => {
+            const propriedade = childSnapshot.val();
+            propriedade.id = childSnapshot.key;
+            
+            // Aplicar filtros
+            let passarFiltros = true;
+            
+            if (this.filtros.status !== 'todos') {
+                const ativo = this.filtros.status === 'ativo';
+                if (propriedade.ativo !== ativo) {
+                    passarFiltros = false;
+                }
+            }
+            
+            if (this.filtros.tipo !== 'todos' && propriedade.tipo !== this.filtros.tipo) {
+                passarFiltros = false;
+            }
+            
+            if (passarFiltros) {
+                this.propriedades.push(propriedade);
+            }
+        });
+        
+        // Ordenar por data de cadastro (mais recente primeiro)
+        this.propriedades.sort((a, b) => 
+            new Date(b.dataCadastro) - new Date(a.dataCadastro)
+        );
+        
+        this.exibirPropriedades();
+        
+    } catch (error) {
+        console.error('Erro ao carregar propriedades:', error);
+        this.mostrarErro('Erro ao carregar propriedades');
+    }
+}
+
+            exibirPropriedades() {
+                const tabela = document.getElementById('tabelaPropriedades');
+                const inicio = (this.paginaAtual - 1) * this.itensPorPagina;
+                const fim = inicio + this.itensPorPagina;
+                const propriedadesPagina = this.propriedades.slice(inicio, fim);
+                
+                if (propriedadesPagina.length === 0) {
+                    tabela.innerHTML = `
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 20px;">
+                                Nenhuma propriedade encontrada
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                tabela.innerHTML = propriedadesPagina.map(prop => `
+                    <tr>
+                        <td>
+                            <img src="${prop.fotos && prop.fotos[0] ? prop.fotos[0] : '../assets/imagens/default.jpg'}" 
+                                 alt="${prop.titulo}" class="tabela-foto">
+                        </td>
+                        <td>${prop.titulo}</td>
+                        <td>${this.formatarTipo(prop.tipo)}</td>
+                        <td>${prop.tamanhoAlqueires} alq.</td>
+                        <td>R$ ${prop.valorMensal?.toLocaleString('pt-BR')}</td>
+                        <td>
+                            <span class="status-badge ${prop.ativo ? 'status-ativo' : 'status-inativo'}">
+                                ${prop.ativo ? 'Ativa' : 'Inativa'}
+                            </span>
+                        </td>
+                        <td>${prop.visualizacoes || 0}</td>
+                        <td>
+                            <div class="acoes-tabela">
+                                <button class="btn-editar" data-id="${prop.id}" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-toggle-status" data-id="${prop.id}" data-status="${prop.ativo}" title="${prop.ativo ? 'Desativar' : 'Ativar'}">
+                                    <i class="fas ${prop.ativo ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                                </button>
+                                <button class="btn-excluir" data-id="${prop.id}" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                // Atualizar controles de paginação
+                this.atualizarPaginacao();
+                
+                // Adicionar eventos aos botões
+                this.adicionarEventosBotoes();
+            }
+
+            formatarTipo(tipo) {
+                const tipos = {
+                    'sitio': 'Sítio',
+                    'chacara': 'Chácara',
+                    'fazenda': 'Fazenda',
+                    'lote': 'Lote Rural'
+                };
+                return tipos[tipo] || tipo;
+            }
+
+            atualizarPaginacao() {
+                const totalPaginas = Math.ceil(this.propriedades.length / this.itensPorPagina);
+                const btnAnterior = document.getElementById('btnAnterior');
+                const btnProximo = document.getElementById('btnProximo');
+                const infoPagina = document.getElementById('infoPagina');
+                
+                btnAnterior.disabled = this.paginaAtual === 1;
+                btnProximo.disabled = this.paginaAtual === totalPaginas || totalPaginas === 0;
+                
+                infoPagina.textContent = `Página ${this.paginaAtual} de ${totalPaginas || 1}`;
+            }
+
+            paginaAnterior() {
+                if (this.paginaAtual > 1) {
+                    this.paginaAtual--;
+                    this.exibirPropriedades();
+                }
+            }
+
+            proximaPagina() {
+                const totalPaginas = Math.ceil(this.propriedades.length / this.itensPorPagina);
+                if (this.paginaAtual < totalPaginas) {
+                    this.paginaAtual++;
+                    this.exibirPropriedades();
+                }
+            }
+
+            aplicarFiltros() {
+                this.filtros.status = document.getElementById('filtroStatus').value;
+                this.filtros.tipo = document.getElementById('filtroTipo').value;
+                this.paginaAtual = 1;
+                this.carregarPropriedades();
+            }
+
+            buscarPropriedades(termo) {
+                if (!termo.trim()) {
+                    this.exibirPropriedades();
+                    return;
+                }
+                
+                termo = termo.toLowerCase();
+                const propriedadesFiltradas = this.propriedades.filter(prop => 
+                    prop.titulo.toLowerCase().includes(termo) ||
+                    prop.cidade.toLowerCase().includes(termo) ||
+                    prop.descricao.toLowerCase().includes(termo)
+                );
+                
+                // Exibir resultados filtrados
+                const tabela = document.getElementById('tabelaPropriedades');
+                tabela.innerHTML = propriedadesFiltradas.map(prop => `
+                    <tr>
+                        <td>
+                            <img src="${prop.fotos && prop.fotos[0] ? prop.fotos[0] : '../assets/imagens/default.jpg'}" 
+                                 alt="${prop.titulo}" class="tabela-foto">
+                        </td>
+                        <td>${prop.titulo}</td>
+                        <td>${this.formatarTipo(prop.tipo)}</td>
+                        <td>${prop.tamanhoAlqueires} alq.</td>
+                        <td>R$ ${prop.valorMensal?.toLocaleString('pt-BR')}</td>
+                        <td>
+                            <span class="status-badge ${prop.ativo ? 'status-ativo' : 'status-inativo'}">
+                                ${prop.ativo ? 'Ativa' : 'Inativa'}
+                            </span>
+                        </td>
+                        <td>${prop.visualizacoes || 0}</td>
+                        <td>
+                            <div class="acoes-tabela">
+                                <button class="btn-editar" data-id="${prop.id}" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-toggle-status" data-id="${prop.id}" data-status="${prop.ativo}" title="${prop.ativo ? 'Desativar' : 'Ativar'}">
+                                    <i class="fas ${prop.ativo ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                                </button>
+                                <button class="btn-excluir" data-id="${prop.id}" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                if (propriedadesFiltradas.length === 0) {
+                    tabela.innerHTML = `
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 20px;">
+                                Nenhuma propriedade encontrada para "${termo}"
+                            </td>
+                        </tr>
+                    `;
+                }
+                
+                // Esconder paginação durante busca
+                document.querySelector('.paginacao').style.display = 'none';
+                
+                // Adicionar eventos aos botões
+                this.adicionarEventosBotoes();
+            }
+
+            adicionarEventosBotoes() {
+                // Botões de editar
+                document.querySelectorAll('.btn-editar').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.currentTarget.dataset.id;
+                        this.editarPropriedade(id);
+                    });
+                });
+                
+                // Botões de toggle status
+                document.querySelectorAll('.btn-toggle-status').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const id = e.currentTarget.dataset.id;
+                        const atualStatus = e.currentTarget.dataset.status === 'true';
+                        await this.toggleStatusPropriedade(id, !atualStatus);
+                    });
+                });
+                
+                // Botões de excluir
+                document.querySelectorAll('.btn-excluir').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.currentTarget.dataset.id;
+                        this.excluirPropriedade(id);
+                    });
+                });
+            }
+
+            async editarPropriedade(id) {
+                // Redirecionar para página de cadastro com ID
+                window.location.href = `cadastro.html?edit=${id}`;
+            }
+
+            async toggleStatusPropriedade(id, novoStatus) {
+                if (!confirm(`Tem certeza que deseja ${novoStatus ? 'ativar' : 'desativar'} esta propriedade?`)) {
+                    return;
+                }
+                
+                try {
+                    await propriedadesRef.doc(id).update({
+                        ativo: novoStatus,
+                        dataAtualizacao: new Date().toISOString()
+                    });
+                    
+                    alert(`Propriedade ${novoStatus ? 'ativada' : 'desativada'} com sucesso!`);
+                    await this.carregarPropriedades();
+                    
+                } catch (error) {
+                    console.error('Erro ao alterar status:', error);
+                    alert('Erro ao alterar status da propriedade');
+                }
+            }
+
+            async excluirPropriedade(id) {
+                if (!confirm('Tem certeza que deseja excluir esta propriedade? Esta ação não pode ser desfeita.')) {
+                    return;
+                }
+                
+                try {
+                    await propriedadesRef.doc(id).delete();
+                    alert('Propriedade excluída com sucesso!');
+                    await this.carregarPropriedades();
+                    
+                } catch (error) {
+                    console.error('Erro ao excluir propriedade:', error);
+                    alert('Erro ao excluir propriedade');
+                }
+            }
+
+            fecharModal() {
+                document.getElementById('modalEdicao').style.display = 'none';
+            }
+
+            mostrarErro(mensagem) {
+                const tabela = document.getElementById('tabelaPropriedades');
+                tabela.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 20px; color: #d32f2f;">
+                            <i class="fas fa-exclamation-circle"></i> ${mensagem}
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Inicializar gerenciador
+        document.addEventListener('DOMContentLoaded', () => {
+            new GerenciadorPropriedades();
+        });
+
+        // Controle da sidebar em mobile
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.querySelector('.sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+
+if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+    });
+    
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+    });
+}
+    </script>
+</body>
+</html>

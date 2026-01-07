@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da Propriedade - Roberto Mello Locações</title>
+    <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="../assets/css/reset.css">
+    <link rel="stylesheet" href="../assets/css/responsivo.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css">
+    <link rel="icon" type="image/x-icon" href="../assets/imagens/favicon.ico">
+    <style>
+        /* Estilos específicos para detalhes */
+        .detalhes-header {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .breadcrumb a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+        
+        .breadcrumb a:hover {
+            opacity: 0.8;
+        }
+        
+        .breadcrumb i {
+            font-size: 0.8rem;
+        }
+        
+        .propriedade-titulo {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .propriedade-local {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        
+        .propriedade-preco {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        /* Galeria de fotos */
+        .galeria-container {
+            margin-bottom: 2rem;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .swiper {
+            width: 100%;
+            height: 500px;
+        }
+        
+        .swiper-slide {
+            position: relative;
+        }
+        
+        .swiper-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .swiper-button-next, .swiper-button-prev {
+            color: white;
+            background: rgba(0,0,0,0.5);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+        }
+        
+        .swiper-button-next:after, .swiper-button-prev:after {
+            font-size: 1.5rem;
+        }
+        
+        .swiper-pagination-bullet {
+            background: white;
+            opacity: 0.5;
+        }
+        
+        .swiper-pagination-bullet-active {
+            background: #4CAF50;
+            opacity: 1;
+        }
+        
+        /* Layout de detalhes */
+        .detalhes-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .detalhes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Seções de informação */
+        .info-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .info-section h2 {
+            color: #2e7d32;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Características */
+        .caracteristicas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .caract-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .caract-item:hover {
+            transform: translateY(-3px);
+            background: #e9ecef;
+        }
+        
+        .caract-item i {
+            font-size: 1.5rem;
+            color: #4CAF50;
+            width: 40px;
+            text-align: center;
+        }
+        
+        /* Estruturas */
+        .estruturas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .estrutura-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .estrutura-item i {
+            color: #2e7d32;
+        }
+        
+        /* Mapa */
+        .mapa-container {
+            height: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        
+        #mapa {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Card do corretor */
+        .card-corretor {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+        }
+        
+        .corretor-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .corretor-header h3 {
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .corretor-info {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+        
+        .corretor-foto {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4CAF50, #2e7d32);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+        }
+        
+        .corretor-detalhes h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .corretor-detalhes p {
+            margin: 3px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        /* Botões de contato */
+        .contato-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn-contato {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-contato:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-contato.whatsapp {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+        }
+        
+        .btn-contato.telefone {
+            background: linear-gradient(135deg, #4CAF50, #2e7d32);
+        }
+        
+        .btn-contato.email {
+            background: linear-gradient(135deg, #EA4335, #D14836);
+        }
+        
+        /* Formulário de contato */
+        .form-contato {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .form-contato h4 {
+            margin-bottom: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-contato input,
+        .form-contato textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .form-contato textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn-enviar {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4CAF50, #2e7d32);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-enviar:hover {
+            background: linear-gradient(135deg, #45a049, #1b5e20);
+            transform: translateY(-2px);
+        }
+        
+        /* Loading state */
+        .loading-detalhes {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .loading-detalhes i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Error state */
+        .error-detalhes {
+            text-align: center;
+            padding: 3rem;
+            color: #721c24;
+            background: #f8d7da;
+            border-radius: 10px;
+            margin: 2rem 0;
+        }
+        
+        .error-detalhes i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header de detalhes -->
+    <header class="detalhes-header">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html"><i class="fas fa-home"></i> Home</a>
+                <i class="fas fa-chevron-right"></i>
+                <a href="index.html">Propriedades</a>
+                <i class="fas fa-chevron-right"></i>
+                <span id="breadcrumbPropriedade">Carregando...</span>
+            </div>
+            
+            <div class="detalhes-titulo">
+                <h1 class="propriedade-titulo" id="tituloPropriedade">Carregando...</h1>
+                <p class="propriedade-local" id="localPropriedade">
+                    <i class="fas fa-map-marker-alt"></i> 
+                    <span>Carregando localização...</span>
+                </p>
+                <div class="propriedade-preco" id="precoPropriedade">R$ 0,00/mês</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Loading State -->
+    <div class="loading-detalhes" id="loadingState">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Carregando detalhes da propriedade...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-detalhes" id="errorState" style="display: none;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <h3>Propriedade não encontrada</h3>
+        <p id="errorMessage">Não foi possível carregar os detalhes desta propriedade.</p>
+        <a href="index.html" class="btn-voltar">
+            <i class="fas fa-arrow-left"></i> Voltar para lista
+        </a>
+    </div>
+
+    <!-- Conteúdo principal (aparece quando carregado) -->
+    <main class="main-detalhes" id="mainContent" style="display: none;">
+        <div class="container">
+            <!-- Galeria de fotos -->
+            <div class="galeria-container">
+                <div class="swiper" id="galeriaSwiper">
+                    <div class="swiper-wrapper" id="swiperWrapper">
+                        <!-- Fotos serão carregadas aqui -->
+                    </div>
+                    <div class="swiper-pagination"></div>
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                </div>
+            </div>
+
+            <!-- Grid de detalhes -->
+            <div class="detalhes-grid">
+                <!-- Coluna esquerda: Informações da propriedade -->
+                <div class="detalhes-info">
+                    <!-- Descrição -->
+                    <div class="info-section">
+                        <h2><i class="fas fa-info-circle"></i> Descrição</h2>
+                        <p id="descricaoPropriedade" class="descricao-texto">Carregando descrição...</p>
+                    </div>
+
+                    <!-- Características principais -->
+                    <div class="info-section">
+                        <h2><i class="fas fa-ruler-combined"></i> Características</h2>
+                        <div class="caracteristicas-grid" id="caracteristicasGrid">
+                            <!-- Características serão carregadas aqui -->
+                        </div>
+                    </div>
+
+                    <!-- Estruturas e benfeitorias -->
+                    <div class="info-section">
+                        <h2><i class="fas fa-tools"></i> Estruturas e Benfeitorias</h2>
+                        <div class="estruturas-grid" id="estruturasGrid">
+                            <!-- Estruturas serão carregadas aqui -->
+                        </div>
+                    </div>
+
+                    <!-- Localização -->
+                    <div class="info-section">
+                        <h2><i class="fas fa-map-marker-alt"></i> Localização</h2>
+                        <p id="enderecoCompleto">Carregando endereço...</p>
+                        <div class="mapa-container">
+                            <div id="mapa"></div>
+                        </div>
+                        <p class="coordenadas-info" id="coordenadasInfo" style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+                            <i class="fas fa-globe-americas"></i> Coordenadas: Carregando...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Coluna direita: Card do corretor e contato -->
+                <aside class="card-corretor">
+                    <div class="corretor-header">
+                        <h3><i class="fas fa-user-tie"></i> Corretor Responsável</h3>
+                    </div>
+                    
+                    <div class="corretor-info" id="corretorInfo">
+                        <div class="corretor-foto">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="corretor-detalhes">
+                            <h4 id="nomeCorretor">Roberto Mello</h4>
+                            <p id="creciCorretor">CRECI: 000000-SP</p>
+                            <p id="telefoneCorretor"><i class="fas fa-phone"></i> (11) 99999-9999</p>
+                            <p id="emailCorretor"><i class="fas fa-envelope"></i> contato@robertomello.com</p>
+                        </div>
+                    </div>
+
+                    <!-- Botões de contato rápido -->
+                    <div class="contato-actions">
+                        <button class="btn-contato whatsapp" id="btnWhatsApp">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <button class="btn-contato telefone" id="btnLigar">
+                            <i class="fas fa-phone"></i> Ligar Agora
+                        </button>
+                        <button class="btn-contato email" id="btnEmail">
+                            <i class="fas fa-envelope"></i> Enviar E-mail
+                        </button>
+                    </div>
+
+                    <!-- Formulário de interesse -->
+                    <div class="form-contato">
+                        <h4><i class="fas fa-paper-plane"></i> Enviar Mensagem</h4>
+                        <form id="formContato">
+                            <input type="text" id="nomeInteressado" placeholder="Seu nome" required>
+                            <input type="email" id="emailInteressado" placeholder="Seu e-mail" required>
+                            <input type="tel" id="telefoneInteressado" placeholder="Seu telefone" required>
+                            <textarea id="mensagemInteressado" placeholder="Sua mensagem..." required>Tenho interesse nesta propriedade. Poderia me fornecer mais informações?</textarea>
+                            <button type="submit" class="btn-enviar">
+                                <i class="fas fa-paper-plane"></i> Enviar Mensagem
+                            </button>
+                        </form>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <h3><i class="fas fa-tractor"></i> Roberto Mello Locações</h3>
+                        <p>Sua melhor escolha em propriedades rurais</p>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contato</h4>
+                    <p><i class="fas fa-phone"></i> (11) 99999-9999</p>
+                    <p><i class="fas fa-envelope"></i> contato@robertomellolocacoes.com.br</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; <span id="currentYear">2024</span> Roberto Mello Locações</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+    
+    <!-- Leaflet para mapa (OpenStreetMap - gratuito) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // ========== CONFIGURAÇÃO DO FIREBASE ==========
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFgLMCVrEnWRgnzfxzJ4UjAMSthq2twU0",
+            authDomain: "batepapo-4275a.firebaseapp.com",
+            databaseURL: "https://batepapo-4275a.firebaseio.com",
+            projectId: "batepapo-4275a",
+            storageBucket: "batepapo-4275a.appspot.com",
+            messagingSenderId: "604812169447",
+            appId: "1:604812169447:web:432ebc0826697d0b859242",
+            measurementId: "G-5134VLR886"
+        };
+
+        // Inicializar Firebase
+        let database;
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            database = firebase.database();
+        } catch (error) {
+            console.error('❌ Erro ao inicializar Firebase:', error);
+        }
+
+        // ========== CLASSE PARA GERENCIAR DETALHES ==========
+        class DetalhesPropriedade {
+            constructor() {
+                this.propriedadeId = this.obterIdDaURL();
+                this.propriedade = null;
+                this.mapa = null;
+                this.swiper = null;
+                
+                if (!this.propriedadeId) {
+                    this.mostrarErro('ID da propriedade não encontrado na URL');
+                    return;
+                }
+                
+                this.init();
+            }
+
+            obterIdDaURL() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get('id');
+            }
+
+            async init() {
+                console.log('🚀 Inicializando detalhes para ID:', this.propriedadeId);
+                
+                try {
+                    await this.carregarPropriedade();
+                    await this.carregarCorretorPadrao();
+                    this.exibirDados();
+                    this.inicializarSwiper();
+                    this.inicializarMapa();
+                    this.setupEventListeners();
+                    this.registrarVisualizacao();
+                    
+                    // Mostrar conteúdo principal
+                    document.getElementById('loadingState').style.display = 'none';
+                    document.getElementById('mainContent').style.display = 'block';
+                    
+                    console.log('✅ Detalhes carregados com sucesso');
+                } catch (error) {
+                    console.error('❌ Erro ao carregar detalhes:', error);
+                    this.mostrarErro('Não foi possível carregar os detalhes da propriedade.');
+                }
+            }
+
+            async carregarPropriedade() {
+                try {
+                    if (!database) {
+                        throw new Error('Banco de dados não disponível');
+                    }
+                    
+                    const snapshot = await database.ref('propriedades/' + this.propriedadeId).once('value');
+                    
+                    if (!snapshot.exists()) {
+                        throw new Error('Propriedade não encontrada');
+                    }
+                    
+                    this.propriedade = snapshot.val();
+                    this.propriedade.id = snapshot.key;
+                    
+                    // Garantir arrays válidos
+                    if (!this.propriedade.fotos || !Array.isArray(this.propriedade.fotos)) {
+                        this.propriedade.fotos = [];
+                    }
+                    
+                    if (!this.propriedade.estruturas || !Array.isArray(this.propriedade.estruturas)) {
+                        this.propriedade.estruturas = [];
+                    }
+                    
+                    console.log('✅ Propriedade carregada:', this.propriedade.titulo);
+                    
+                } catch (error) {
+                    console.error('❌ Erro ao carregar propriedade:', error);
+                    throw error;
+                }
+            }
+
+            async carregarCorretorPadrao() {
+                // Em uma versão futura, isso viria do Firebase
+                // Por enquanto, usamos dados padrão
+                this.corretor = {
+                    nome: 'Roberto Mello',
+                    creci: '000000-SP',
+                    telefone: '(11) 99999-9999',
+                    email: 'contato@robertomellolocacoes.com.br'
+                };
+            }
+
+            exibirDados() {
+                if (!this.propriedade) return;
+
+                // Título e localização
+                document.getElementById('tituloPropriedade').textContent = this.propriedade.titulo || 'Propriedade';
+                document.getElementById('breadcrumbPropriedade').textContent = this.propriedade.titulo || 'Propriedade';
+                
+                const local = this.formatarLocal(this.propriedade);
+                document.getElementById('localPropriedade').innerHTML = `
+                    <i class="fas fa-map-marker-alt"></i> ${local}
+                `;
+
+                // Preço
+                const preco = this.propriedade.valorMensal ? 
+                    `R$ ${this.propriedade.valorMensal.toLocaleString('pt-BR')}/mês` : 
+                    'Valor sob consulta';
+                document.getElementById('precoPropriedade').textContent = preco;
+
+                // Descrição
+                document.getElementById('descricaoPropriedade').textContent = 
+                    this.propriedade.descricao || 'Descrição não disponível.';
+
+                // Características principais
+                this.exibirCaracteristicas();
+
+                // Estruturas
+                this.exibirEstruturas();
+
+                // Endereço completo
+                this.exibirEndereco();
+
+                // Corretor
+                if (this.corretor) {
+                    document.getElementById('nomeCorretor').textContent = this.corretor.nome;
+                    document.getElementById('creciCorretor').textContent = `CRECI: ${this.corretor.creci}`;
+                    document.getElementById('telefoneCorretor').innerHTML = `<i class="fas fa-phone"></i> ${this.corretor.telefone}`;
+                    document.getElementById('emailCorretor').innerHTML = `<i class="fas fa-envelope"></i> ${this.corretor.email}`;
+                }
+
+                // Carregar fotos no swiper
+                this.carregarFotosSwiper();
+            }
+
+            formatarLocal(propriedade) {
+                const partes = [];
+                if (propriedade.cidade) partes.push(propriedade.cidade);
+                if (propriedade.estado) partes.push(propriedade.estado);
+                if (propriedade.bairro) partes.push(`- ${propriedade.bairro}`);
+                return partes.join(' ');
+            }
+
+            exibirCaracteristicas() {
+                const grid = document.getElementById('caracteristicasGrid');
+                if (!grid) return;
+
+                const caracteristicas = [
+                    {
+                        icon: 'fas fa-home',
+                        label: 'Tipo',
+                        value: this.formatarTipo(this.propriedade.tipo)
+                    },
+                    {
+                        icon: 'fas fa-ruler-combined',
+                        label: 'Tamanho',
+                        value: `${this.propriedade.tamanhoAlqueires || 0} alqueires`
+                    },
+                    {
+                        icon: 'fas fa-calendar-alt',
+                        label: 'Disponível desde',
+                        value: this.formatarData(this.propriedade.dataCadastro)
+                    },
+                    {
+                        icon: 'fas fa-eye',
+                        label: 'Visualizações',
+                        value: (this.propriedade.visualizacoes || 0).toLocaleString('pt-BR')
+                    }
+                ];
+
+                grid.innerHTML = caracteristicas.map(caract => `
+                    <div class="caract-item">
+                        <i class="${caract.icon}"></i>
+                        <div>
+                            <div class="caract-label">${caract.label}</div>
+                            <div class="caract-value">${caract.value}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            exibirEstruturas() {
+                const grid = document.getElementById('estruturasGrid');
+                if (!grid) return;
+
+                if (!this.propriedade.estruturas || this.propriedade.estruturas.length === 0) {
+                    grid.innerHTML = '<p class="sem-estruturas">Nenhuma estrutura informada.</p>';
+                    return;
+                }
+
+                const estruturasMap = {
+                    'agua': { icon: 'fas fa-tint', label: 'Água (Poço/Rio)' },
+                    'energia': { icon: 'fas fa-bolt', label: 'Energia Elétrica' },
+                    'casa': { icon: 'fas fa-home', label: 'Casa Sede' },
+                    'curral': { icon: 'fas fa-horse', label: 'Curral' },
+                    'maquinario': { icon: 'fas fa-tractor', label: 'Maquinário' },
+                    'cerca': { icon: 'fas fa-fence', label: 'Cercada' },
+                    'garagem': { icon: 'fas fa-garage', label: 'Garagem' },
+                    'frigorifico': { icon: 'fas fa-snowflake', label: 'Frigorífico' },
+                    'silos': { icon: 'fas fa-warehouse', label: 'Silo' },
+                    'pomar': { icon: 'fas fa-apple-alt', label: 'Pomar' },
+                    'represa': { icon: 'fas fa-water', label: 'Represa/Lago' },
+                    'internet': { icon: 'fas fa-wifi', label: 'Internet' }
+                };
+
+                grid.innerHTML = this.propriedade.estruturas.map(est => {
+                    const info = estruturasMap[est] || { icon: 'fas fa-check', label: est };
+                    return `
+                        <div class="estrutura-item">
+                            <i class="${info.icon}"></i>
+                            <span>${info.label}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            exibirEndereco() {
+                const endereco = [];
+                if (this.propriedade.endereco) endereco.push(this.propriedade.endereco);
+                if (this.propriedade.numero && this.propriedade.numero !== 'S/N') endereco.push(this.propriedade.numero);
+                if (this.propriedade.bairro) endereco.push(this.propriedade.bairro);
+                if (this.propriedade.cidade) endereco.push(this.propriedade.cidade);
+                if (this.propriedade.estado) endereco.push(this.propriedade.estado);
+                if (this.propriedade.cep) endereco.push(`CEP: ${this.propriedade.cep}`);
+
+                document.getElementById('enderecoCompleto').textContent = endereco.join(', ');
+                
+                // Coordenadas
+                if (this.propriedade.latitude && this.propriedade.longitude) {
+                    document.getElementById('coordenadasInfo').innerHTML = `
+                        <i class="fas fa-globe-americas"></i> 
+                        Coordenadas: ${this.propriedade.latitude.toFixed(6)}, ${this.propriedade.longitude.toFixed(6)}
+                    `;
+                }
+            }
+
+            carregarFotosSwiper() {
+                const wrapper = document.getElementById('swiperWrapper');
+                if (!wrapper) return;
+
+                const fotos = this.propriedade.fotos || [];
+                
+                if (fotos.length === 0) {
+                    wrapper.innerHTML = `
+                        <div class="swiper-slide">
+                            <img src="../assets/imagens/default.jpg" alt="Imagem padrão">
+                        </div>
+                    `;
+                    return;
+                }
+
+                wrapper.innerHTML = fotos.map((foto, index) => `
+                    <div class="swiper-slide">
+                        <img src="${foto}" 
+                             alt="Foto ${index + 1} da propriedade ${this.propriedade.titulo}"
+                             loading="lazy"
+                             onerror="this.onerror=null; this.src='../assets/imagens/default.jpg';">
+                    </div>
+                `).join('');
+            }
+
+            inicializarSwiper() {
+                if (typeof Swiper === 'undefined') return;
+
+                this.swiper = new Swiper('#galeriaSwiper', {
+                    loop: true,
+                    pagination: {
+                        el: '.swiper-pagination',
+                        clickable: true
+                    },
+                    navigation: {
+                        nextEl: '.swiper-button-next',
+                        prevEl: '.swiper-button-prev'
+                    },
+                    autoplay: {
+                        delay: 5000,
+                        disableOnInteraction: false
+                    },
+                    effect: 'slide',
+                    speed: 500
+                });
+            }
+
+            inicializarMapa() {
+                if (!this.propriedade.latitude || !this.propriedade.longitude) {
+                    console.log('⚠️ Coordenadas não disponíveis para o mapa');
+                    document.getElementById('mapa').innerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;">
+                            <div style="text-align: center;">
+                                <i class="fas fa-map-marked-alt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                                <p>Mapa não disponível para esta propriedade</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                try {
+                    this.mapa = L.map('mapa').setView(
+                        [this.propriedade.latitude, this.propriedade.longitude], 
+                        13
+                    );
+
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors',
+                        maxZoom: 18
+                    }).addTo(this.mapa);
+
+                    // Adicionar marcador
+                    const marker = L.marker([this.propriedade.latitude, this.propriedade.longitude])
+                        .addTo(this.mapa)
+                        .bindPopup(`<b>${this.propriedade.titulo}</b><br>${this.propriedade.endereco}`)
+                        .openPopup();
+
+                } catch (error) {
+                    console.error('❌ Erro ao carregar mapa:', error);
+                    document.getElementById('mapa').innerHTML = `
+                        <div style="padding: 2rem; text-align: center; color: #666;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Erro ao carregar o mapa</p>
+                        </div>
+                    `;
+                }
+            }
+
+            setupEventListeners() {
+                // WhatsApp
+                document.getElementById('btnWhatsApp')?.addEventListener('click', () => {
+                    const telefone = this.corretor?.telefone || '(11) 99999-9999';
+                    const mensagem = `Olá, tenho interesse na propriedade "${this.propriedade.titulo}"`;
+                    const url = `https://wa.me/55${telefone.replace(/\D/g, '')}?text=${encodeURIComponent(mensagem)}`;
+                    window.open(url, '_blank');
+                });
+
+                // Ligar
+                document.getElementById('btnLigar')?.addEventListener('click', () => {
+                    const telefone = this.corretor?.telefone || '(11) 99999-9999';
+                    window.location.href = `tel:${telefone}`;
+                });
+
+                // Email
+                document.getElementById('btnEmail')?.addEventListener('click', () => {
+                    const email = this.corretor?.email || 'contato@robertomellolocacoes.com.br';
+                    const assunto = `Interesse na propriedade: ${this.propriedade.titulo}`;
+                    const corpo = `Olá,\n\nTenho interesse na propriedade "${this.propriedade.titulo}".\n\nPoderia me fornecer mais informações?\n\nAtenciosamente`;
+                    window.location.href = `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+                });
+
+                // Formulário de contato
+                document.getElementById('formContato')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.enviarMensagem();
+                });
+            }
+
+            async enviarMensagem() {
+                const formData = {
+                    nome: document.getElementById('nomeInteressado').value,
+                    email: document.getElementById('emailInteressado').value,
+                    telefone: document.getElementById('telefoneInteressado').value,
+                    mensagem: document.getElementById('mensagemInteressado').value,
+                    propriedadeId: this.propriedadeId,
+                    propriedadeTitulo: this.propriedade.titulo,
+                    data: new Date().toISOString()
+                };
+
+                try {
+                    // Salvar no Firebase (se houver permissão)
+                    if (database) {
+                        await database.ref('leads').push(formData);
+                    }
+                    
+                    alert('✅ Mensagem enviada com sucesso! Entraremos em contato em breve.');
+                    document.getElementById('formContato').reset();
+                    
+                } catch (error) {
+                    console.error('Erro ao enviar mensagem:', error);
+                    
+                    // Fallback: mostrar dados para copiar
+                    const mensagem = `Nome: ${formData.nome}\nEmail: ${formData.email}\nTelefone: ${formData.telefone}\n\nMensagem: ${formData.mensagem}`;
+                    alert('⚠️ Mensagem não pode ser enviada automaticamente.\n\nPor favor, copie os dados abaixo e envie para o corretor:\n\n' + mensagem);
+                }
+            }
+
+            async registrarVisualizacao() {
+                try {
+                    if (database) {
+                        await database.ref(`propriedades/${this.propriedadeId}/visualizacoes`)
+                            .transaction((current) => (current || 0) + 1);
+                    }
+                } catch (error) {
+                    console.error('Erro ao registrar visualização:', error);
+                }
+            }
+
+            formatarTipo(tipo) {
+                const tipos = {
+                    'sitio': 'Sítio',
+                    'chacara': 'Chácara',
+                    'fazenda': 'Fazenda',
+                    'lote': 'Lote Rural'
+                };
+                return tipos[tipo] || tipo;
+            }
+
+            formatarData(dataString) {
+                if (!dataString) return 'Não informado';
+                
+                try {
+                    const data = new Date(dataString);
+                    return data.toLocaleDateString('pt-BR');
+                } catch (error) {
+                    return dataString;
+                }
+            }
+
+            mostrarErro(mensagem) {
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('errorState').style.display = 'block';
+                document.getElementById('errorMessage').textContent = mensagem;
+            }
+        }
+
+        // ========== INICIALIZAÇÃO ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📄 DOM carregado, inicializando detalhes...');
+            
+            // Atualizar ano no footer
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+            
+            // Inicializar a aplicação
+            setTimeout(() => {
+                window.detalhesApp = new DetalhesPropriedade();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

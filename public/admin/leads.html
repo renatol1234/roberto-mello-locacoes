@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<button class="menu-toggle" id="menuToggle">
+    <i class="fas fa-bars"></i>
+</button>
+
+    <title>Gerenciamento de Leads - Roberto Mello</title>
+    
+    <link rel="icon" href="../img/trator.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <link rel="icon" href="../img/trator.ico">
+   
+<style>
+    :root {
+        --primary: #1a237e;    /* Azul Marinho Original */
+        --secondary: #2e7d32;  /* Verde Agro */
+        --accent: #f9a825;     /* Amarelo Trator/Alerta */
+        --danger: #c62828;     /* Vermelho Elegante */
+        --bg-body: #f0f2f5;    /* Cinza suave */
+        --sidebar-dark: #0d124a;
+        --white: #ffffff;
+        --admin-dark: #0d1238;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-body); color: #2c3e50; }
+
+    .admin-container { 
+        display: flex; 
+        min-height: 100vh;
+        position: relative;
+    }
+
+    /* Sidebar Profissional - APENAS CORREÇÕES DE RESPONSIVIDADE */
+    .sidebar { 
+        width: 260px; 
+        background: var(--admin-dark);
+        color: white; 
+        padding: 0; 
+        position: fixed; 
+        height: 100vh;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+        left: 0;
+        top: 0;
+    }
+
+    .logo-admin { 
+        padding: 30px 20px; 
+        text-align: center; 
+        background: rgba(0,0,0,0.2); 
+    }
+    
+    .logo-admin h2 { 
+        font-size: 1.2rem; 
+        letter-spacing: 1px; 
+    }
+    
+    .logo-admin p { 
+        font-size: 0.7rem; 
+        opacity: 0.7; 
+        text-transform: uppercase; 
+        margin-top: 5px; 
+    }
+
+    .admin-menu { 
+        padding: 20px 10px; 
+    }
+    
+    .admin-menu a { 
+        display: flex; 
+        align-items: center; 
+        padding: 12px 15px; 
+        color: rgba(255,255,255,0.7); 
+        text-decoration: none; 
+        border-radius: 8px; 
+        margin-bottom: 8px; 
+        transition: all 0.3s;
+    }
+    
+    .admin-menu a i { 
+        width: 25px; 
+        font-size: 1.1rem; 
+    }
+    
+    .admin-menu a:hover, 
+    .admin-menu a.active { 
+        background: var(--primary); 
+        color: white; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2); 
+    }
+
+    /* Conteúdo Principal */
+    .admin-main { 
+        flex: 1; 
+        margin-left: 260px; 
+        padding: 40px;
+        transition: margin-left 0.3s ease;
+    }
+
+    /* Botão toggle */
+    .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        color: var(--primary);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+    }
+
+    /* Overlay */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+    }
+    
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    /* ========== CORREÇÕES ESPECÍFICAS DOS PROBLEMAS QUE VOCÊ MENCIONOU ========== */
+    
+    /* 1. CORREÇÃO DOS CHECKBOX - Desktop */
+    .check-item { 
+        display: flex; 
+        align-items: center; 
+        gap: 10px; 
+        font-size: 0.9rem; 
+        cursor: pointer; 
+        white-space: nowrap; /* Evita quebra de linha */
+    }
+    
+    /* Garante que checkbox e texto fiquem juntos */
+    .check-item input[type="checkbox"] {
+        margin: 0;
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0; /* Não diminui o checkbox */
+    }
+    
+    /* 2. CORREÇÃO DO BOTÃO SALVAR EM MOBILE */
+    .btn-salvar { 
+        background: var(--primary); 
+        color: white; 
+        border: none; 
+        width: 100%; 
+        padding: 16px; 
+        border-radius: 8px; 
+        font-size: 1.1rem; 
+        font-weight: bold; 
+        cursor: pointer; 
+        transition: 0.3s; 
+        margin-top: 10px; 
+        display: block !important; /* FORÇA exibição em mobile */
+    }
+    
+    /* 3. CORREÇÃO DOS BOTÕES DE EDIÇÃO EM MOBILE */
+    .btn-acao { 
+        border: none; 
+        width: 34px; 
+        height: 34px; 
+        border-radius: 6px; 
+        cursor: pointer; 
+        color: white; 
+        transition: 0.2s; 
+        display: inline-flex !important; /* FORÇA exibição */
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ========== RESPONSIVIDADE MÍNIMA ========== */
+    
+    /* Tablet (1024px) */
+    @media (max-width: 1024px) {
+        .sidebar {
+            width: 200px;
+        }
+        
+        .admin-main {
+            margin-left: 200px;
+        }
+    }
+    
+    /* Mobile (768px) - CORREÇÃO DA SIDEBAR SEM QUEBRAR O RESTO */
+    @media (max-width: 768px) {
+        .menu-toggle {
+            display: block;
+        }
+        
+        .sidebar {
+            transform: translateX(-100%);
+        }
+        
+        .sidebar.active {
+            transform: translateX(0);
+        }
+        
+        .admin-main {
+            margin-left: 0;
+            width: 100%;
+        }
+        
+        /* Apenas para sidebar recolhida */
+        .sidebar:not(.active) {
+            width: 60px;
+        }
+        
+        .sidebar:not(.active) .logo-admin h2 span,
+        .sidebar:not(.active) .logo-admin p,
+        .sidebar:not(.active) .admin-menu a span {
+            display: none;
+        }
+        
+        .sidebar:not(.active) .admin-menu a {
+            justify-content: center;
+            padding: 12px 0;
+        }
+        
+        /* CORREÇÃO: Tabela em mobile mostra botões */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        table {
+            min-width: 600px; /* Garante que a tabela tenha largura mínima */
+        }
+        
+        /* CORREÇÃO: Botões de ação aparecem em mobile */
+        .btn-edit, .btn-del {
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* CORREÇÃO: Grid de checkboxes em mobile */
+        .check-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .check-item {
+            font-size: 0.85rem;
+            gap: 8px;
+        }
+        
+        /* CORREÇÃO: Formulário modal em mobile */
+        .modal-content {
+            width: 95%;
+            margin: 10px auto;
+        }
+        
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        /* CORREÇÃO: Garante que btn-salvar seja visível */
+        .btn-salvar {
+            position: relative !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+    }
+    
+    /* Mobile pequeno (480px) - Ajustes finos */
+    @media (max-width: 480px) {
+        .check-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .check-item {
+            font-size: 0.8rem;
+        }
+    }
+
+    /* ========== TUDO O RESTO PERMANECE EXATAMENTE IGUAL AO SEU ORIGINAL ========== */
+    
+    .header-page { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: flex-end; 
+        margin-bottom: 40px; 
+        border-bottom: 2px solid #ddd; 
+        padding-bottom: 20px; 
+    }
+    
+    .header-page h1 { 
+        color: var(--primary); 
+        font-size: 1.8rem; 
+    }
+    
+    .btn-novo { 
+        background: var(--secondary); 
+        color: white; 
+        border: none; 
+        padding: 12px 25px; 
+        border-radius: 6px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        display: flex; 
+        align-items: center; 
+        gap: 10px;
+        transition: 0.3s;
+    }
+    
+    .btn-novo:hover { 
+        background: #1b5e20; 
+        transform: translateY(-2px); 
+    }
+    
+    /* Tabela Design Limpo */
+    .card-tabela { 
+        background: white; 
+        border-radius: 12px; 
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05); 
+        overflow: hidden; 
+    }
+    
+    table { 
+        width: 100%; 
+        border-collapse: collapse; 
+    }
+    
+    th { 
+        background: #f8f9fa; 
+        padding: 15px; 
+        text-align: left; 
+        color: var(--primary); 
+        font-size: 0.85rem; 
+        text-transform: uppercase; 
+        letter-spacing: 0.5px; 
+        border-bottom: 2px solid #edf2f7; 
+    }
+    
+    td { 
+        padding: 15px; 
+        border-bottom: 1px solid #edf2f7; 
+        font-size: 0.95rem; 
+    }
+    
+    tr:hover { 
+        background-color: #f8fbff; 
+    }
+    
+    /* Badges de Status */
+    .badge { 
+        padding: 5px 12px; 
+        border-radius: 4px; 
+        font-size: 0.7rem; 
+        font-weight: 800; 
+        text-transform: uppercase; 
+    }
+    
+    .status-novo { 
+        background: #e3f2fd; 
+        color: #1565c0; 
+        border: 1px solid #bbdefb; 
+    }
+    
+    .status-contato { 
+        background: #fff8e1; 
+        color: #f57f17; 
+        border: 1px solid #ffecb3; 
+    }
+    
+    .status-fechado { 
+        background: #e8f5e9; 
+        color: #2e7d32; 
+        border: 1px solid #c8e6c9; 
+    }
+
+    /* Modal Moderno */
+    .modal { 
+        display: none; 
+        position: fixed; 
+        z-index: 1001; 
+        left: 0; 
+        top: 0; 
+        width: 100%; 
+        height: 100%; 
+        background: rgba(0,0,10,0.8); 
+        backdrop-filter: blur(4px); 
+    }
+    
+    .modal-content { 
+        background: white; 
+        margin: 2vh auto; 
+        padding: 0; 
+        width: 90%; 
+        max-width: 800px; 
+        border-radius: 15px; 
+        overflow: hidden; 
+        position: relative; 
+        animation: slideIn 0.3s ease-out; 
+    }
+    
+    @keyframes slideIn { 
+        from { transform: translateY(-50px); opacity: 0; } 
+        to { transform: translateY(0); opacity: 1; } 
+    }
+
+    .modal-header { 
+        background: var(--primary); 
+        color: white; 
+        padding: 20px 30px; 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+    }
+    
+    .modal-body { 
+        padding: 30px; 
+        max-height: 80vh; 
+        overflow-y: auto; 
+    }
+    
+    .form-grid { 
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 20px; 
+    }
+    
+    .input-group { 
+        margin-bottom: 20px; 
+    }
+    
+    .input-group label { 
+        display: block; 
+        margin-bottom: 8px; 
+        font-weight: 600; 
+        font-size: 0.9rem; 
+        color: #555; 
+    }
+    
+    input, select { 
+        width: 100%; 
+        padding: 12px; 
+        border: 1px solid #ccd0d5; 
+        border-radius: 6px; 
+        font-size: 1rem; 
+    }
+    
+    input:focus { 
+        border-color: var(--primary); 
+        outline: none; 
+        box-shadow: 0 0 0 3px rgba(26,35,126,0.1); 
+    }
+
+    .filtro-box { 
+        background: #f9fafb; 
+        padding: 20px; 
+        border-radius: 8px; 
+        border: 1px solid #eaedf2; 
+        margin-bottom: 20px; 
+    }
+    
+    .filtro-box h3 { 
+        font-size: 0.9rem; 
+        color: var(--primary); 
+        margin-bottom: 15px; 
+        border-bottom: 1px solid #ddd; 
+        padding-bottom: 5px; 
+    }
+    
+    .check-grid { 
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 10px; 
+    }
+    
+    .range-container { 
+        background: #fff; 
+        padding: 10px; 
+        border-radius: 6px; 
+        border: 1px solid #ddd; 
+    }
+    
+    .range-val { 
+        font-weight: bold; 
+        color: var(--secondary); 
+        float: right; 
+    }
+    
+    .btn-salvar:hover { 
+        background: #000051; 
+    }
+    
+    .btn-edit { 
+        background: var(--accent); 
+    }
+    
+    .btn-del { 
+        background: var(--danger); 
+    }
+    
+    .btn-acao:hover { 
+        transform: scale(1.1); 
+        filter: brightness(1.1); 
+    }
+</style>
+</head>
+<body>
+
+<div class="admin-container">
+    <aside class="sidebar">
+        <div class="logo-admin">
+            <h2><i class="fas fa-tractor"></i> Roberto Mello</h2>
+            <p>Painel de Gestão</p>
+        </div>
+        <nav class="admin-menu">
+             <a href="index.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="cadastro.html"><i class="fas fa-plus-circle"></i> Cadastrar Propriedade</a>
+                <a href="listagem.html"><i class="fas fa-list"></i> Gerenciar Propriedades</a>
+                <a href="leads.html"><i class="fas fa-list"></i> Gerenciar Leads</a>
+                <a href="../public/index.html"><i class="fas fa-globe"></i> Ver Site</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <header class="header-page">
+            <div>
+                <h1>Gerenciamento de Leads</h1>
+                <p style="color: #888;">Controle de interessados e perfis de busca</p>
+            </div>
+            <button class="btn-novo" onclick="abrirModal()">
+                <i class="fas fa-plus"></i> CADASTRAR NOVO LEAD
+            </button>
+        </header>
+
+        <div class="card-tabela">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th> 
+                        <th>Cliente</th>
+                        <th>Interesses (Tipos)</th>
+                        <th>Requisitos (Estrutura)</th>
+                        <th>Tamanho / Valor</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="listaLeads">
+                    </tbody>
+            </table>
+        </div>
+
+      
+    </main>
+</div>
+
+<div id="modalLead" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitulo"><i class="fas fa-user-edit"></i> Perfil do Lead</h2>
+        <span onclick="fecharModal()" style="position:absolute; right:30px; top:30px; cursor:pointer; font-size:2rem; color:#888;">&times;</span>
+        
+        <form id="formLead">
+            <input type="hidden" id="leadId">
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Nome Completo do Lead</label>
+                    <input type="text" id="nome" required placeholder="Ex: José Ferreira">
+                </div>
+                <div class="input-group">
+                    <label>WhatsApp / Telefone</label>
+                    <input type="text" id="telefone" required placeholder="(00) 00000-0000">
+                </div>
+            </div>
+
+            <div class="filtro-box">
+                <h3><i class="fas fa-map-marked-alt"></i> Tipos de Propriedade Procurada</h3>
+                <div class="check-grid">
+                    <label class="check-item"><input type="checkbox" name="tipo" value="Sítio"> Sítio</label>
+                    <label class="check-item"><input type="checkbox" name="tipo" value="Fazenda"> Fazenda</label>
+                    <label class="check-item"><input type="checkbox" name="tipo" value="Chácara"> Chácara</label>
+                    <label class="check-item"><input type="checkbox" name="tipo" value="Lote Rural"> Lote Rural</label>
+                </div>
+            </div>
+
+            <div class="filtro-box">
+                <h3><i class="fas fa-tools"></i> Estruturas e Maquinários Indispensáveis</h3>
+                <div class="check-grid">
+                    <label class="check-item"><input type="checkbox" name="estrutura" value="Água"> Água / Poço</label>
+                    <label class="check-item"><input type="checkbox" name="estrutura" value="Energia"> Energia Elétrica</label>
+                    <label class="check-item"><input type="checkbox" name="estrutura" value="Maquinário"> Maquinário Agrícola</label>
+                    <label class="check-item"><input type="checkbox" name="estrutura" value="Curral"> Curral / Estrutura Animal</label>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Tamanho Máximo (Alqueires)</label>
+                    <input type="range" id="alqRange" min="1" max="1000" value="100" oninput="valAlq.innerText = this.value">
+                    <div class="range-info">Até <span id="valAlq">100</span> alqueires</div>
+                </div>
+                <div class="input-group">
+                    <label>Orçamento Mensal Máximo (R$)</label>
+                    <input type="range" id="precoRange" min="500" max="100000" step="500" value="10000" oninput="valPreco.innerText = Number(this.value).toLocaleString('pt-BR')">
+                    <div class="range-info">R$ <span id="valPreco">10.000</span></div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Status do Atendimento</label>
+                <select id="status">
+                    <option value="novo">Novo Lead</option>
+                    <option value="contato">Em Negociação</option>
+                    <option value="fechado">Venda/Locação Concluída</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-salvar" id="btnSalvar">SALVAR ALTERAÇÕES NO BANCO</button>
+        </form>
+    </div>
+</div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  
+<script>
+    // CONFIGURAÇÃO FIREBASE INTEGRADA
+    const firebaseConfig = {
+        apiKey: "AIzaSyBFgLMCVrEnWRgnzfxzJ4UjAMSthq2twU0",
+        authDomain: "batepapo-4275a.firebaseapp.com",
+        databaseURL: "https://batepapo-4275a.firebaseio.com",
+        projectId: "batepapo-4275a",
+        storageBucket: "batepapo-4275a.appspot.com",
+        messagingSenderId: "604812169447",
+        appId: "1:604812169447:web:432ebc0826697d0b859242"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const leadsRef = db.ref('leads');
+
+    // CONTROLE DE INTERFACE
+    function abrirModal() {
+        document.getElementById('formLead').reset();
+        document.getElementById('leadId').value = '';
+        document.getElementById('modalTitulo').innerHTML = '<i class="fas fa-user-plus"></i> Cadastrar Novo Lead';
+        document.getElementById('modalLead').style.display = 'block';
+        document.getElementById('valAlq').innerText = "100";
+        document.getElementById('valPreco').innerText = "10.000";
+    }
+
+    function fecharModal() { document.getElementById('modalLead').style.display = 'none'; }
+
+    // CARREGAR DADOS
+    function listarLeads() {
+        leadsRef.on('value', (snapshot) => {
+            const tbody = document.getElementById('listaLeads');
+            tbody.innerHTML = '';
+            
+            if (!snapshot.exists()) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center">Nenhum lead cadastrado.</td></tr>';
+                return;
+            }
+
+            snapshot.forEach((item) => {
+                const lead = item.val();
+                const id = item.key;
+                const data = lead.dataCriacao ? new Date(lead.dataCriacao).toLocaleDateString('pt-BR') : '---';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${data}</td> 
+                        <td><strong>${lead.nome}</strong><br><small>${lead.telefone}</small></td>
+                        <td><small>${lead.tipos || 'Não informado'}</small></td>
+                        <td><small>${lead.estruturas || 'Não informado'}</small></td>
+                        <td>
+                            <b>${lead.tamanhoMax} Alq.</b><br>
+                            <span style="color:var(--secondary)">R$ ${Number(lead.valorMax).toLocaleString('pt-BR')}</span>
+                        </td>
+                        <td><span class="badge status-${lead.status}">${lead.status}</span></td>
+                        <td>
+                            <button onclick="editarLead('${id}')" class="btn-acao btn-edit" title="Editar"><i class="fas fa-edit"></i></button>
+                            <button onclick="excluirLead('${id}')" class="btn-acao btn-del" title="Excluir"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+    }
+
+    // SALVAR (CORREÇÃO DO ERRO DE UNDEFINED)
+    document.getElementById('formLead').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const id = document.getElementById('leadId').value;
+        const tipos = Array.from(document.querySelectorAll('input[name="tipo"]:checked')).map(c => c.value).join(', ');
+        const estruturas = Array.from(document.querySelectorAll('input[name="estrutura"]:checked')).map(c => c.value).join(', ');
+
+        // Criamos o objeto base
+        const dados = {
+            nome: document.getElementById('nome').value,
+            telefone: document.getElementById('telefone').value,
+            tipos: tipos,
+            estruturas: estruturas,
+            tamanhoMax: document.getElementById('alqRange').value,
+            valorMax: document.getElementById('precoRange').value,
+            status: document.getElementById('status').value
+        };
+
+        try {
+            if (id) {
+                // EDIÇÃO: Apenas atualizamos os campos acima. Não enviamos dataCriacao (nem como undefined).
+                await leadsRef.child(id).update(dados);
+            } else {
+                // NOVO: Adicionamos a data de criação antes de salvar
+                dados.dataCriacao = new Date().toISOString();
+                await leadsRef.push(dados);
+            }
+            fecharModal();
+            alert('Lead salvo com sucesso!');
+        } catch (error) {
+            console.error(error);
+            alert('Erro ao salvar: ' + error.message);
+        }
+    });
+
+    // CARREGAR PARA EDIÇÃO
+    async function editarLead(id) {
+        const snapshot = await leadsRef.child(id).once('value');
+        const lead = snapshot.val();
+        
+        abrirModal();
+        document.getElementById('modalTitulo').innerHTML = '<i class="fas fa-user-edit"></i> Editando Lead: ' + lead.nome;
+        document.getElementById('leadId').value = id;
+        document.getElementById('nome').value = lead.nome;
+        document.getElementById('telefone').value = lead.telefone;
+        document.getElementById('status').value = lead.status;
+        
+        // Marcar Checkboxes
+        document.querySelectorAll('input[name="tipo"]').forEach(cb => {
+            cb.checked = lead.tipos && lead.tipos.includes(cb.value);
+        });
+        document.querySelectorAll('input[name="estrutura"]').forEach(cb => {
+            cb.checked = lead.estruturas && lead.estruturas.includes(cb.value);
+        });
+
+        // Sliders
+        document.getElementById('alqRange').value = lead.tamanhoMax;
+        document.getElementById('valAlq').innerText = lead.tamanhoMax;
+        document.getElementById('precoRange').value = lead.valorMax;
+        document.getElementById('valPreco').innerText = Number(lead.valorMax).toLocaleString('pt-BR');
+    }
+
+    async function excluirLead(id) {
+        if (confirm('Tem certeza que deseja excluir este lead permanentemente?')) {
+            await leadsRef.child(id).remove();
+        }
+    }
+
+    window.onload = listarLeads;
+
+
+    // Controle da sidebar em mobile
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.querySelector('.sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+
+if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+    });
+    
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+    });
+}
+
+
+
+
+</script>
+
+</body>
+</html>
